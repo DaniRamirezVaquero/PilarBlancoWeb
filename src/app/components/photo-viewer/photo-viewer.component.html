@@ -1,0 +1,39 @@
+<dialog #dialog class="viewer" aria-label="Fotos de proyectos a pantalla completa" [class.is-closing]="closing()"
+  [attr.data-direction]="direction()" (cancel)="onCancel($event)" (close)="onDialogClose()" (keydown)="onKeydown($event)"
+  (animationend)="onDialogAnimationEnd($event)">
+  <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+
+  <div class="viewer-bar">
+    <span class="viewer-counter" aria-hidden="true">{{ counter() }}</span>
+    <button type="button" class="viewer-btn viewer-close" (click)="close()" aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+
+  <div class="viewer-stage" (click)="onStageClick($event)" (pointerdown)="onPointerDown($event)"
+    (pointerup)="onPointerUp($event)" (pointercancel)="onPointerCancel()">
+    @for (slide of slides(); track slide.id) {
+      @let photo = photos()[slide.index];
+      <img class="viewer-img" [class.is-entering]="slide.state === 'entering'"
+        [class.is-leaving]="slide.state === 'leaving'" [src]="photo.src"
+        [alt]="slide.state === 'leaving' ? '' : photo.alt" [attr.width]="photo.width" [attr.height]="photo.height"
+        decoding="async" draggable="false" (animationend)="onSlideAnimationEnd(slide)">
+    }
+  </div>
+
+  <div class="viewer-foot">
+    <button type="button" class="viewer-btn viewer-prev" (click)="previous()" aria-label="Foto anterior">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4l-8 8 8 8" /></svg>
+    </button>
+    <!-- aria-hidden: el título ya lo dice el anuncio de arriba. -->
+    <div class="viewer-titles" aria-hidden="true">
+      @for (slide of slides(); track slide.id) {
+        <p class="viewer-title" [class.is-entering]="slide.state === 'entering'"
+          [class.is-leaving]="slide.state === 'leaving'">{{ photos()[slide.index].caption }}</p>
+      }
+    </div>
+    <button type="button" class="viewer-btn viewer-next" (click)="next()" aria-label="Foto siguiente">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4l8 8-8 8" /></svg>
+    </button>
+  </div>
+</dialog>

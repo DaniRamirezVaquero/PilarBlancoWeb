@@ -1,12 +1,19 @@
 <!-- Mampostería con columnas CSS: dos en móvil y cuatro desde md, de alturas equilibradas (antes eran 4 grupos
      fijos de 9 fotos y en móvil, al ir de dos en dos, dejaban huecos). El título va siempre visible sobre la foto. -->
 <div class="columns-2 md:columns-4 gap-2 px-2">
-  @for (photo of photos; track photo.src) {
+  @for (photo of photos; track photo.src; let i = $index) {
     <figure class="relative m-0 mb-2 break-inside-avoid">
-      <img class="collage-img block w-full rounded" [src]="photo.src" [alt]="photo.alt"
-        [attr.width]="photo.width" [attr.height]="photo.height" loading="lazy" decoding="async">
+      <button #thumb type="button" class="collage-btn" aria-haspopup="dialog"
+        [attr.aria-label]="'Ver a pantalla completa: ' + photo.alt" (click)="openIndex.set(i)">
+        <img class="collage-img block w-full rounded" [src]="photo.src" [alt]="photo.alt"
+          [attr.width]="photo.width" [attr.height]="photo.height" loading="lazy" decoding="async">
+      </button>
       <!-- aria-hidden: el alt de la foto ya dice el proyecto. -->
       <figcaption class="collage-caption" aria-hidden="true">{{ photo.caption }}</figcaption>
     </figure>
   }
 </div>
+
+@if (openIndex() !== null) {
+  <app-photo-viewer [photos]="photos" [start]="openIndex()!" (closed)="onViewerClosed($event)" />
+}

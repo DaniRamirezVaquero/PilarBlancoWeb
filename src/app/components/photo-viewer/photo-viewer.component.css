@@ -1,0 +1,154 @@
+/* Papel claro (--n) y tinta (--s) de cada tema. */
+.viewer {
+  --ink: oklch(var(--s));
+  --shift: 3rem;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  color: var(--ink);
+  background: oklch(var(--n));
+  overscroll-behavior: contain;
+}
+
+/* La dirección invierte el recorrido: al retroceder, lo nuevo llega por la izquierda. */
+.viewer[data-direction='prev'] { --shift: -3rem; }
+
+.viewer[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  animation: viewer-fade-in 0.3s ease-out;
+}
+
+.viewer::backdrop { background: transparent; }
+
+.viewer.is-closing[open] { animation: viewer-fade-out 0.22s ease-in forwards; }
+
+.viewer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(0.75rem, env(safe-area-inset-top)) clamp(1rem, 3vw, 2rem) 0.5rem;
+}
+
+.viewer-counter {
+  font-family: Lato, sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* La foto saliente y la entrante comparten la misma celda. */
+.viewer-stage {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  min-height: 0;
+  padding: 0 clamp(0.5rem, 3vw, 2rem);
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+
+.viewer-img {
+  grid-area: 1 / 1;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.viewer[open] .viewer-img:not(.is-entering, .is-leaving) {
+  animation: viewer-zoom-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.viewer-img.is-entering { animation: viewer-photo-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.viewer-img.is-leaving { animation: viewer-photo-out 0.3s ease-in both; }
+
+/* Pie: «‹ título ›», con las flechas al alcance del pulgar. */
+.viewer-foot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 56rem;
+  margin-inline: auto;
+  padding: 1rem clamp(1rem, 3vw, 2rem) max(1.25rem, env(safe-area-inset-bottom));
+}
+
+/* Alto fijo para dos líneas: la foto no se mueve al cambiar entre títulos cortos y largos. */
+.viewer-titles {
+  display: grid;
+  place-items: center;
+  min-height: 3rem;
+  overflow: hidden;
+}
+
+.viewer-title {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  font-size: clamp(0.95rem, 4vw, 1.35rem);
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* El título nuevo espera a que el anterior casi haya salido, para no leerse superpuestos. */
+.viewer-title.is-entering { animation: viewer-title-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
+.viewer-title.is-leaving { animation: viewer-title-out 0.2s ease-in both; }
+
+.viewer-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid oklch(var(--s) / 0.45);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.viewer-btn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) {
+  .viewer-btn:hover { color: oklch(var(--n)); background: var(--ink); }
+}
+
+.viewer-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+@keyframes viewer-fade-in { from { opacity: 0; } }
+@keyframes viewer-fade-out { to { opacity: 0; } }
+@keyframes viewer-zoom-in { from { opacity: 0; transform: scale(0.92); } }
+@keyframes viewer-photo-in { from { opacity: 0; transform: translateX(var(--shift)) scale(0.96); } }
+@keyframes viewer-photo-out { to { opacity: 0; transform: translateX(calc(var(--shift) * -1)) scale(0.96); } }
+@keyframes viewer-title-in { from { opacity: 0; transform: translateY(100%); } }
+@keyframes viewer-title-out { to { opacity: 0; transform: translateY(-100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer[open],
+  .viewer[open] .viewer-img { animation: none; }
+  .viewer-btn { transition: none; }
+}
