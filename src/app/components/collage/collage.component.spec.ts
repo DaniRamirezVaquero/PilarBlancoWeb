@@ -37,7 +37,40 @@ describe('CollageComponent', () => {
   });
 
   it('reparte las fotos en dos columnas desde móvil', () => {
-    const column = el.querySelector('.flex-wrap > div') as HTMLElement;
-    expect(column.classList).toContain('flex-[50%]');
+    expect(el.querySelector('figure')?.parentElement?.classList).toContain('columns-2');
+  });
+
+  it('cada foto es un botón con nombre accesible y sin visor hasta que se toca', () => {
+    const buttons = Array.from(el.querySelectorAll('figure button'));
+    expect(buttons.length).toBe(35);
+    expect(buttons[0].getAttribute('aria-label')).toBe(
+      'Ver a pantalla completa: Pilar Blanco, actriz, en el proyecto VIOLENCIAS PERIFÉRICAS',
+    );
+    expect(el.querySelector('app-photo-viewer')).toBeNull();
+  });
+
+  for (const index of [0, 4]) {
+    it(`tocar la foto ${index + 1} abre el visor en ella`, () => {
+      el.querySelectorAll<HTMLButtonElement>('figure button')[index].click();
+      fixture.detectChanges();
+      expect(el.querySelector('.viewer-counter')?.textContent?.trim()).toBe(`${index + 1} / 35`);
+    });
+  }
+
+  it('al cerrar quita el visor y devuelve el foco a la última foto vista', () => {
+    document.body.appendChild(el);
+    const click = (selector: string) => {
+      el.querySelector<HTMLElement>(selector)!.click();
+      fixture.detectChanges();
+    };
+    click('figure button');
+    click('.viewer-prev');
+    click('.viewer-close');
+    el.querySelector('dialog')!.dispatchEvent(new AnimationEvent('animationend'));
+    fixture.detectChanges();
+    expect(el.querySelector('app-photo-viewer')).toBeNull();
+    expect(document.activeElement).toBe(el.querySelectorAll('figure button')[34]);
+    el.remove();
+    document.documentElement.style.overflow = '';
   });
 });

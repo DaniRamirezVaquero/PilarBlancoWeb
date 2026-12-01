@@ -1,13 +1,5 @@
-import { Component } from '@angular/core';
-
-interface CollagePhoto {
-  src: string;
-  alt: string;
-  /** Texto que se ve siempre bajo la foto (no depende del hover). */
-  caption: string;
-  width: number;
-  height: number;
-}
+import { Component, ElementRef, signal, viewChildren } from '@angular/core';
+import { PhotoViewerComponent, ViewerPhoto } from '../photo-viewer/photo-viewer.component';
 
 /** Todas las fotos se sirven a 900 px de ancho (versiones «-900» de los originales); la altura es la real de cada una. */
 const PHOTO_WIDTH = 900;
@@ -58,12 +50,13 @@ export function captionOf(title: string): string {
 
 @Component({
   selector: 'app-collage',
+  imports: [PhotoViewerComponent],
   templateUrl: './collage.component.html',
   styleUrl: './collage.component.css',
 })
 export class CollageComponent {
   /** Lista plana: el reparto en columnas lo hace CSS (columns), que equilibra las alturas en cada breakpoint. */
-  readonly photos: readonly CollagePhoto[] = PHOTOS.map((p): CollagePhoto => {
+  readonly photos: readonly ViewerPhoto[] = PHOTOS.map((p): ViewerPhoto => {
     const caption = captionOf(p.title);
     return {
       src: `assets/images/collage/FOTO (${p.n})-900.webp`,
@@ -73,4 +66,15 @@ export class CollageComponent {
       height: p.height,
     };
   });
+
+  /** Foto abierta a pantalla completa (null: visor cerrado). */
+  readonly openIndex = signal<number | null>(null);
+
+  private readonly thumbs = viewChildren<ElementRef<HTMLButtonElement>>('thumb');
+
+  /** El foco vuelve a la última foto vista, sin mover la página. */
+  onViewerClosed(lastIndex: number): void {
+    this.openIndex.set(null);
+    this.thumbs()[lastIndex]?.nativeElement.focus({ preventScroll: true });
+  }
 }
